@@ -1,5 +1,4 @@
 # 引用
-*jaberg edited this page on 8 Jan 2013 · 2 revisions*
 
 *[Font Tian](http://blog.csdn.net/fontthrone) translated this article on 22 December 2017*
 
