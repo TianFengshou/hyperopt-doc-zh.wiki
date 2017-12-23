@@ -1,7 +1,5 @@
 # [FMin](https://github.com/hyperopt/hyperopt/wiki/FMin)
 
-*James Bergstra edited this page on 15 Oct 2013 · 34 revisions*
-
 *[Font Tian](http://blog.csdn.net/fontthrone) translated this article on 22 December 2017*
 
 这一页是关于  `hyperopt.fmin()` 的基础教程. 主要写了如何写一个可以利用fmin进行优化的函数,以及如何描述fmin的搜索空间。
@@ -32,7 +30,7 @@ Hyperopt的工作是通过一组可能的参数找到标量值，possibly-stocha
 接下来的几节将介绍实现一个目标函数的各种方法，这个目标函数可以使单个变量的二次目标函数最小化。在每一节中，我们将搜索从-10到+10的有界范围，我们可以用一个搜索空间来描述：
 
 ```
-		space = hp.uniform('x', -10, 10)
+	space = hp.uniform('x', -10, 10)
 ```
 
 而之后的第二节则介绍如何指定更加复杂的搜索空间
@@ -41,12 +39,12 @@ Hyperopt的工作是通过一组可能的参数找到标量值，possibly-stocha
 hyperopt的优化算法与您的目标函数之间进行通信的最简单协议是您的目标函数从搜索空间接收到有效点，并返回与该点关联的浮点 损失（也称为负效用）。
 
 ```
-		from hyperopt import fmin, tpe, hp
-		best = fmin(fn=lambda x: x ** 2,
-		    space=hp.uniform('x', -10, 10),
-		    algo=tpe.suggest,
-		    max_evals=100)
-		print best
+	from hyperopt import fmin, tpe, hp
+	best = fmin(fn=lambda x: x ** 2,
+	    space=hp.uniform('x', -10, 10),
+	    algo=tpe.suggest,
+	    max_evals=100)
+	print best
 ```
 
 这个协议的优点是可读性高并且易于上手。正如你所看到的，这只有一行代码。这种协议的缺点是：（1）这种功能不能将关于每个评估的额外信息返回到试验数据库中;（2）这种功能不能与搜索算法或其他并发功能评估相互作用。你会在下面的例子中看到为什么你可能想要做这些事情。
@@ -82,19 +80,19 @@ fmin函数也有一些可选的键
 在字典返回样式中编写上面的函数，它看起来像这样：
 
 ```
-		import pickle
-		import time
-		from hyperopt import fmin, tpe, hp, STATUS_OK
+	import pickle
+	import time
+	from hyperopt import fmin, tpe, hp, STATUS_OK
 
-		def objective(x):
-		    return {'loss': x ** 2, 'status': STATUS_OK }
+	def objective(x):
+	    return {'loss': x ** 2, 'status': STATUS_OK }
 
-		best = fmin(objective,
-		    space=hp.uniform('x', -10, 10),
-		    algo=tpe.suggest,
-		    max_evals=100)
+	best = fmin(objective,
+	    space=hp.uniform('x', -10, 10),
+	    algo=tpe.suggest,
+	    max_evals=100)
 
-		print best
+	print best
 
 ```
 
@@ -103,29 +101,29 @@ fmin函数也有一些可选的键
 为了能够真正看到我们需要返回的字典，让我们修改目标函数返回更多的东西，并传递一个明确的`trials`参数`fmin`。
 
 ``` 
-		import pickle
-		import time
-		from hyperopt import fmin, tpe, hp, STATUS_OK, Trials
+	import pickle
+	import time
+	from hyperopt import fmin, tpe, hp, STATUS_OK, Trials
 
-		def objective(x):
-		    return {
-			'loss': x ** 2,
-			'status': STATUS_OK,
-			# -- store other results like this
-			'eval_time': time.time(),
-			'other_stuff': {'type': None, 'value': [0, 1, 2]},
-			# -- attachments are handled differently
-			'attachments':
-			    {'time_module': pickle.dumps(time.time)}
-			}
-		trials = Trials()
-		best = fmin(objective,
-		    space=hp.uniform('x', -10, 10),
-		    algo=tpe.suggest,
-		    max_evals=100,
-		    trials=trials)
+	def objective(x):
+	    return {
+		'loss': x ** 2,
+		'status': STATUS_OK,
+		# -- store other results like this
+		'eval_time': time.time(),
+		'other_stuff': {'type': None, 'value': [0, 1, 2]},
+		# -- attachments are handled differently
+		'attachments':
+		    {'time_module': pickle.dumps(time.time)}
+		}
+	trials = Trials()
+	best = fmin(objective,
+	    space=hp.uniform('x', -10, 10),
+	    algo=tpe.suggest,
+	    max_evals=100,
+	    trials=trials)
 
-		print best
+	print best
 ```
 在这种情况下，对fmin的调用与以前一样进行，但是通过直接传递一个Trials对象，我们可以检查实验期间计算的所有返回值。
 
@@ -143,8 +141,8 @@ fmin函数也有一些可选的键
 您可以像这样检索trial附件，它可以检索第5次trial的“time_module”附件：
 
 ```
-		msg = trials.trial_attachments(trials.trials[5])['time_module']
-		time_module = pickle.loads(msg)
+	msg = trials.trial_attachments(trials.trials[5])['time_module']
+	time_module = pickle.loads(msg)
 ```
 语法有点复杂难懂，主要是因为设计时想法是将附件当做大字符串。所以当我们使用 `MongoTrials` 时，我们并不想下载额外的我们不需要的数据。而字符串则可以通过设置为全局（globally）来连接 `trials` 对象 `trials.attachments` ，这就像是一个字符串对字符串的字典（a string-to-string dictionary)。
 
@@ -168,12 +166,12 @@ fmin函数也有一些可选的键
 最好把搜索空间看作是随机的抽样程序。例如
 
 ```
-		from hyperopt import hp
-		space = hp.choice('a',
-		    [
-			('case 1', 1 + hp.lognormal('c1', 0, 1)),
-			('case 2', hp.uniform('c2', -10, 10))
-		    ])
+	from hyperopt import hp
+	space = hp.choice('a',
+	    [
+		('case 1', 1 + hp.lognormal('c1', 0, 1)),
+		('case 2', hp.uniform('c2', -10, 10))
+	    ])
 ```
 
 运行这段代码片段的结果是一个变量 `space` ，它引用了表达式标识符及其参数的图表。实际上没有采样，只是描述如何采样点的图表。处理这种表达式图的代码在 `hyperopt.pyll`中  ，我将这些图作为 `pyll` 图或 `pyll` 程序（ pyll graphs or pyll programs）。
@@ -181,8 +179,8 @@ fmin函数也有一些可选的键
 如果你喜欢，你可以通过抽样来评估样本空间。
 
 ```
-		import hyperopt.pyll.stochastic
-		print hyperopt.pyll.stochastic.sample(space)
+	import hyperopt.pyll.stochastic
+	print hyperopt.pyll.stochastic.sample(space)
 ```
 
 通过 `space` 描述的搜索空间一共有三个超参数：
@@ -252,27 +250,27 @@ fmin函数也有一些可选的键
 为了看到所有可行方案，我们来看看如何在scikit-learn中描述分类算法超参数的空间。（这个想法正在hyperopt-sklearn中开发）
 
 ```
-		from hyperopt import hp
-		space = hp.choice('classifier_type', [
-		    {
-			'type': 'naive_bayes',
-		    },
-		    {
-			'type': 'svm',
-			'C': hp.lognormal('svm_C', 0, 1),
-			'kernel': hp.choice('svm_kernel', [
-			    {'ktype': 'linear'},
-			    {'ktype': 'RBF', 'width': hp.lognormal('svm_rbf_width', 0, 1)},
-			    ]),
-		    },
-		    {
-			'type': 'dtree',
-			'criterion': hp.choice('dtree_criterion', ['gini', 'entropy']),
-			'max_depth': hp.choice('dtree_max_depth',
-			    [None, hp.qlognormal('dtree_max_depth_int', 3, 1, 1)]),
-			'min_samples_split': hp.qlognormal('dtree_min_samples_split', 2, 1, 1),
-		    },
-		    ])
+	from hyperopt import hp
+	space = hp.choice('classifier_type', [
+	    {
+		'type': 'naive_bayes',
+	    },
+	    {
+		'type': 'svm',
+		'C': hp.lognormal('svm_C', 0, 1),
+		'kernel': hp.choice('svm_kernel', [
+		    {'ktype': 'linear'},
+		    {'ktype': 'RBF', 'width': hp.lognormal('svm_rbf_width', 0, 1)},
+		    ]),
+	    },
+	    {
+		'type': 'dtree',
+		'criterion': hp.choice('dtree_criterion', ['gini', 'entropy']),
+		'max_depth': hp.choice('dtree_max_depth',
+		    [None, hp.qlognormal('dtree_max_depth_int', 3, 1, 1)]),
+		'min_samples_split': hp.qlognormal('dtree_min_samples_split', 2, 1, 1),
+	    },
+	    ])
 ```
 
 ### 2.3用 'pyll' 添加非随机表达式
@@ -280,30 +278,29 @@ fmin函数也有一些可选的键
 你可以使用这样的节点作为 `pyll` 函数的参数（参见pyll）。如果你想知道更多关于这一点,File a github issue 。
 
 ```
-		import hyperopt.pyll
-		from hyperopt.pyll import scope
+	import hyperopt.pyll
+	from hyperopt.pyll import scope
 
-		@scope.define
-		def foo(a, b=0):
-		     print 'runing foo', a, b
-		     return a + b / 2
+	@scope.define
+	def foo(a, b=0):
+	     print 'runing foo', a, b
+	     return a + b / 2
 
-		# -- this will print 0, foo is called as usual.
-		print foo(0)
+	# -- this will print 0, foo is called as usual.
+	print foo(0)
 
-		# In describing search spaces you can use `foo` as you
-		# would in normal Python. These two calls will not actually call foo,
-		# they just record that foo should be called to evaluate the graph.
+	# In describing search spaces you can use `foo` as you
+	# would in normal Python. These two calls will not actually call foo,
+	# they just record that foo should be called to evaluate the graph.
 
-		space1 = scope.foo(hp.uniform('a', 0, 10))
-		space2 = scope.foo(hp.uniform('a', 0, 10), hp.normal('b', 0, 1)
+	space1 = scope.foo(hp.uniform('a', 0, 10))
+	space2 = scope.foo(hp.uniform('a', 0, 10), hp.normal('b', 0, 1)
 
-		# -- this will print an pyll.Apply node
-		print space1
+	# -- this will print an pyll.Apply node
+	print space1
 
-		# -- this will draw a sample by running foo()
-		print hyperopt.pyll.stochastic.sample(space1)
+	# -- this will draw a sample by running foo()
+	print hyperopt.pyll.stochastic.sample(space1)
 ```
 ### 2.4增加新的超参数
-如果可能的话，应该避免添加新的用于描述参数搜索空间的随机表达式。为了使所有的搜索算法能够在所有的空间上工作，搜索算法必须就描述空间的超参数类型达成一致。作为library的维护者，我可能会不时地加入一些表达方式，但是就像我说的那样，我想尽可能地避免这种表达方式。添加并不是hyperopt的新类型的随机表达式意味着其是可扩展。
-
+如果可能的话，应该避免添加新的用于描述参数搜索空间的随机表达式。为了使所有的搜索算法能够在所有的空间上工作，搜索算法必须就描述空间的超参数类型达成一致。作为library的维护者，我可能会不时地加入一些表达方式，但是就像我说的那样，我想尽可能地避免这种表达方式。添加并不是hyperopt的新类型的随机表达式意味着其是可扩展(Adding new kinds of stochastic expressions is not one of the ways hyperopt is meant to be extensible.)。
