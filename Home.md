@@ -1,5 +1,4 @@
 # 主页
-*James Bergstra edited this page on 4 Jul 2013 · 18 revisions*
 
 *[Font Tian](http://blog.csdn.net/fontthrone) translated this article on 22 December 2017*
 
