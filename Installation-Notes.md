@@ -8,14 +8,14 @@ Hyperopt要求[mongodb](http://www.mongodb.org/)（有时候简称“mongo”）
 在linux和OSX上，一旦你下载了mongodb并解压，只需将它链接到bin/你的virtualenv 的子目录中，然后安装完成。
 
 ```
-	# from the root of your virtualenv
-	# (or basically any folder with an active bin/ subdirectory)
-	(cd bin && { for F in ../mongodb-linux-x86_64-2.2.2/bin/* ; do echo "linking $F" ; ln -s $F ; done } )
+# from the root of your virtualenv
+# (or basically any folder with an active bin/ subdirectory)
+(cd bin && { for F in ../mongodb-linux-x86_64-2.2.2/bin/* ; do echo "linking $F" ; ln -s $F ; done } )
 
 ```
 通过运行完整的单元测试套件或者只是mongo文件来验证hyperopt是否可以使用mongodb
 
 ```
-	# cd to the hyperopt project root
-	nosetests hyperopt/tests/test_mongoexp.py
+# cd to the hyperopt project root
+nosetests hyperopt/tests/test_mongoexp.py
 ```
