@@ -2,9 +2,9 @@
 
 *[Font Tian](http://blog.csdn.net/fontthrone) translated this article on 22 December 2017*
 
-这一页是关于  `hyperopt.fmin()` 的基础教程. 主要写了如何写一个可以利用fmin进行优化的函数,以及如何描述fmin的搜索空间。
+这一页是关于  `hyperopt.fmin()` 的基础教程. 主要写了如何写一个可以利用 `fmin` 进行优化的函数,以及如何描述 `fmin` 的搜索空间。
 
-Hyperopt的工作是通过一组可能的参数找到标量值，possibly-stochastic function的最佳值（注意在数学中stochastic与random并不完全相同）。虽然许多优化包假设这些输入是从矢量空间中抽取的，但Hyperopt的不同之处在于它鼓励您更详细地描述搜索空间。通过提供有关定义函数的位置以及您所认为最佳值位置的更多信息，可以让hyperopt中的算法更有效地进行搜索。
+Hyperopt的工作是通过一组可能的参数找到标量值，possibly-stochastic function的最佳值（注意在数学中stochastic与random并不完全相同,译者注）。虽然许多优化包假设这些输入是从矢量空间中抽取的，但Hyperopt的不同之处在于它鼓励您更详细地描述搜索空间。通过提供有关定义函数的位置以及您所认为最佳值位置的更多信息，可以让hyperopt中的算法更有效地进行搜索。
 
 使用hyperopt的方式的过程总结：
 
@@ -13,15 +13,16 @@ Hyperopt的工作是通过一组可能的参数找到标量值，possibly-stocha
  - 存储搜索的所有点评估的数据库
  - 要使用的搜索算法
 
-这个（最基本的）教程将介绍如何编写函数和搜索空间，使用默认 `Trials` 数据库和伪 `random` 搜索算法。第（1）部分是关于目标函数与hyperopt之间通信的不同调用约定。第（2）部分是关于搜索空间的描述。
+这个（最基本的）教程将介绍如何编写函数和搜索空间，使用默认 `Trials` 数据库和伪 `random` 搜索算法。第（1）部分是关于目标函数与
+ `hyperopt` 之间通信的不同调用约定。第（2）部分是关于搜索空间的描述。
 
-用 `MongoTrials` 代替 `Trials` 以进行并行搜索；除此之外，还有一个有关如何使用[MongDB进行并行所有的wiki页面](https://github.com/hyperopt/hyperopt/wiki/Parallelizing-Evaluations-During-Search-via-MongoDB)
+用 `MongoTrials` 代替 `Trials` 以进行并行搜索；除此之外，还有一个有关如何使用[`MongDB` 进行并行所有的wiki页面](https://github.com/hyperopt/hyperopt/wiki/Parallelizing-Evaluations-During-Search-via-MongoDB)
 
 我们可以通过选择 `algo=hyperopt.tpe.suggest` 代替 `algo=hyperopt.random.suggest` 来进行搜索算法的选择.实际上,搜索算法是一个可调用的对象,同时其构造函数也传入配置参数.不过,这几乎已经是有关选择搜索算法的所有有关技术了.
 
 ## 1.定义一个用来最小化的函数
 
-当涉及到指定一个最小化的目标函数时，Hyperopt提供了一些增加灵活性/复杂性的选项。作为一个目标函数设计者可能会考虑的问题:
+当涉及到指定一个最小化的目标函数时， `Hyperopt` 提供了一些增加灵活性/复杂性的选项。作为一个目标函数设计者可能会考虑的问题:
 
  - 除了函数返回值之外，还需要保存其他信息，例如计算目标时收集的其他统计信息和诊断信息？
  - 你是否想要使用比函数值更多的优化算法？
@@ -36,7 +37,7 @@ Hyperopt的工作是通过一组可能的参数找到标量值，possibly-stocha
 而之后的第二节则介绍如何指定更加复杂的搜索空间
 
 ### 1.1 最简单的情况
-hyperopt的优化算法与您的目标函数之间进行通信的最简单协议是您的目标函数从搜索空间接收到有效点，并返回与该点关联的浮点 损失（也称为负效用）。
+`hyperopt` 的优化算法与您的目标函数之间进行通信的最简单协议是您的目标函数从搜索空间接收到有效点，并返回与该点关联的浮点 损失（也称为负效用）。
 
 ```
 	from hyperopt import fmin, tpe, hp
@@ -51,7 +52,7 @@ hyperopt的优化算法与您的目标函数之间进行通信的最简单协议
 
 ### 1.2通过试用对象附加额外的信息
 
-如果你的目标函数很复杂，需要很长时间才能运行，那么你几乎肯定会想要保存更多的统计数据和诊断信息，而不仅仅是最后出现的浮点数损失。对于这种情况，fmin函数被编写来处理字典返回值。这个想法是，你的损失函数可以返回你想要的所有统计和诊断的嵌套字典。但实际情况要比这个灵活一点：当使用mongodb时，字典必须是有效的JSON文档。不过，存储特定领域的备用结果还是有很大的灵活性的。
+如果你的目标函数很复杂，需要很长时间才能运行，那么你几乎肯定会想要保存更多的统计数据和诊断信息，而不仅仅是最后出现的浮点数损失。对于这种情况， `fmin` 函数被编写来处理字典返回值。这个想法是，你的损失函数可以返回你想要的所有统计和诊断的嵌套字典。但实际情况要比这个灵活一点：当使用 `mongodb` 时，字典必须是有效的JSON文档。不过，存储特定领域的备用结果还是有很大的灵活性的。
 
 当目标函数返回一个字典时，fmin函数会在返回值中查找一些特殊的键值对，并将其传递给优化算法。有两个必须写的键值对：
 
@@ -75,7 +76,7 @@ fmin函数也有一些可选的键
 
 由于字典是为了适应各种后端存储机制，你应该确保它是JSON兼容的。只要它是字典，列表，元组，数字，字符串和日期时间的树形结构图，就可以。
 
-**提示**：要存储numpy数组，请将它们序列化为一个字符串，并考虑将它们存储为附件(attachments)。
+**提示**：要存储 `numpy` 数组，请将它们序列化为一个字符串，并考虑将它们存储为附件( `attachments` )。
 
 在字典返回样式中编写上面的函数，它看起来像这样：
 
@@ -125,7 +126,7 @@ fmin函数也有一些可选的键
 
 	print best
 ```
-在这种情况下，对fmin的调用与以前一样进行，但是通过直接传递一个Trials对象，我们可以检查实验期间计算的所有返回值。
+在这种情况下，对`fmin` 的调用与以前一样进行，但是通过直接传递一个 `Trials` 对象，我们可以检查实验期间计算的所有返回值。
 
 举个例子：
 
@@ -136,9 +137,9 @@ fmin函数也有一些可选的键
 
 这个试验对象可以保存，传递到内置的绘图程序，或用自己的自定义代码进行分析。
 
-该附件(attachments)是通过一种特殊的机制，使得它可以使用相同的代码都处理Trials和MongoTrials。
+该附件(attachments)是通过一种特殊的机制，使得它可以使用相同的代码都处理 `Trials` 和 `MongoTrials` 。
 
-您可以像这样检索trial附件，它可以检索第5次trial的“time_module”附件：
+您可以像这样检索 `trial` 附件，它可以检索第5次`trial`的“time_module”附件：
 
 ```
 	msg = trials.trial_attachments(trials.trials[5])['time_module']
@@ -146,7 +147,7 @@ fmin函数也有一些可选的键
 ```
 语法有点复杂难懂，主要是因为设计时想法是将附件当做大字符串。所以当我们使用 `MongoTrials` 时，我们并不想下载额外的我们不需要的数据。而字符串则可以通过设置为全局（globally）来连接 `trials` 对象 `trials.attachments` ，这就像是一个字符串对字符串的字典（a string-to-string dictionary)。
 
-**注意**目前，Trials对象的 `trial-specific attachments` 被放入同样的 `global trials attachment dictionary` 中，但是将来可能会改变，从而导致这对于 `MongoTrials` 对象并不正确。
+**注意**目前， `Trials` 对象的 `trial-specific attachments` 被放入同样的 `global trials attachment dictionary` 中，但是将来可能会改变，从而导致这对于 `MongoTrials` 对象并不正确。
 
 ### 1.4用于实时与 `MongoDB` 通信的 `Ctrl` 对象
 
