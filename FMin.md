@@ -177,7 +177,7 @@ fmin函数也有一些可选的键
 
 运行这段代码片段的结果是一个变量 `space` ，它引用了表达式标识符及其参数的图表。实际上它没有采样，它只是一个描述如何采样点的图表。处理这种表达式图的代码在 `hyperopt.pyll`中  ，我将这些图作为 `pyll` 图或 `pyll` 程序（ pyll graphs or pyll programs）。
 
-如果你喜欢，你可以通过抽样来评估样本空间(到翻译时已经没有 `hyperopt.pyll.stochastic.sample`,译者注)。
+如果你喜欢，你可以通过抽样来评估样本空间。
 
 ```
 	import hyperopt.pyll.stochastic
